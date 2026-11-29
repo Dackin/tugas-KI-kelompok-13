@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Akses Saya - Secure RT{% endblock %}
+{% block content %}
+{% set active = 'mine' %}{% include "sharing/_nav.html" %}
+<h1 class="h4 mb-3">Akses yang Saya Minta</h1>
+
+{% if not has_key %}
+<div class="alert alert-warning">
+    Anda belum punya kunci. <a href="{{ url_for('sharing.my_key') }}">Buat kunci</a>
+    agar pemilik data bisa mengirim paket kunci kepada Anda.
+</div>
+{% endif %}
+
+{% for r in requests %}
+<div class="card mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between">
+        <strong>Pemilik: {{ r.owner.username }}</strong>
+        <span class="badge bg-secondary">{{ r.status }}</span>
+    </div>
+    <p class="mb-1 mt-2">{{ r.purpose }}</p>
+    {% if r.status == 'approved' and r.grant %}
+        <p class="small text-muted mb-2">
+            Berkas: {{ r.grant.original_filename }} &middot;
+            Berlaku s.d. {{ aware(r.expires_at).strftime('%d-%m-%Y %H:%M') }} UTC &middot;
+            Unduhan {{ r.grant.download_count }}/{{ r.grant.max_downloads }}
+        </p>
+        <p class="small mb-2">
+            Langkah: (1) terima <em>paket kunci</em> dari pemilik lewat WhatsApp/email,
+            (2) buka dengan <code>python scripts/unwrap_key.py</code>,
+            (3) tempel kunci hasilnya di bawah.
+        </p>
+        <form method="POST" action="{{ url_for('sharing.access', request_id=r.id) }}" class="row g-2" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-md-9">
+                <input class="form-control" type="password" name="share_key" placeholder="Kunci (Base64)" required>
+            </div>
+            <div class="col-md-3 d-grid">
+                <button class="btn btn-primary" type="submit">Unduh</button>
+            </div>
+        </form>
+    {% endif %}
+</div></div>
+{% else %}
+<p class="text-muted">Belum ada permintaan.</p>
+{% endfor %}
+{% endblock %}

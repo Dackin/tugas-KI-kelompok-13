@@ -49,9 +49,10 @@ def create_app(test_config=None):
     from app.admin.routes import admin_bp
     from app.auth.routes import auth_bp
     from app.resident.routes import resident_bp
+    from app.sharing.routes import sharing_bp
     from app.tickets.routes import tickets_bp
 
-    for blueprint in (auth_bp, resident_bp, tickets_bp, admin_bp):
+    for blueprint in (auth_bp, resident_bp, tickets_bp, admin_bp, sharing_bp):
         app.register_blueprint(blueprint)
 
     @app.get("/")

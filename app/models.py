@@ -208,3 +208,104 @@ class AuditLog(db.Model):
 
     def __repr__(self):
         return f"<AuditLog {self.action!r} {self.resource_type!r}>"
+
+class UserKey(db.Model):
+    """Public key RSA milik warga. Private key TIDAK pernah disimpan di server."""
+
+    __tablename__ = "user_keys"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    public_key_pem = db.Column(db.Text, nullable=False)
+    fingerprint = db.Column(db.String(64), nullable=False, index=True)
+    created_at = db.Column(
+        db.DateTime(timezone=True), nullable=False, default=utcnow
+    )
+    revoked_at = db.Column(db.DateTime(timezone=True))
+
+    user = db.relationship("User")
+
+    def __repr__(self):
+        return f"<UserKey {self.id} user={self.user_id}>"
+
+
+class ShareRequest(db.Model):
+    __tablename__ = "share_requests"
+    __table_args__ = (
+        db.CheckConstraint(
+            "status IN ('pending', 'approved', 'rejected', 'revoked', 'expired')",
+            name="ck_share_requests_status",
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    requester_user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id"), nullable=False, index=True
+    )
+    owner_user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id"), nullable=False, index=True
+    )
+    purpose = db.Column(EncryptedText(), nullable=False)
+    status = db.Column(
+        db.String(20), nullable=False, default="pending", index=True
+    )
+    created_at = db.Column(
+        db.DateTime(timezone=True), nullable=False, default=utcnow
+    )
+    decided_at = db.Column(db.DateTime(timezone=True))
+    expires_at = db.Column(db.DateTime(timezone=True))
+
+    requester = db.relationship("User", foreign_keys=[requester_user_id])
+    owner = db.relationship("User", foreign_keys=[owner_user_id])
+    grant = db.relationship(
+        "ShareGrant", back_populates="request", uselist=False
+    )
+
+    def __repr__(self):
+        return f"<ShareRequest {self.id} status={self.status!r}>"
+
+
+class ShareGrant(db.Model):
+    """Salinan dokumen yang dienkripsi dengan kunci simetris per-share (K)."""
+
+    __tablename__ = "share_grants"
+
+    id = db.Column(db.Integer, primary_key=True)
+    share_uid = db.Column(db.String(32), unique=True, nullable=False)
+    request_id = db.Column(
+        db.Integer,
+        db.ForeignKey("share_requests.id", ondelete="CASCADE"),
+        unique=True,
+        nullable=False,
+    )
+    document_id = db.Column(
+        db.Integer, db.ForeignKey("documents.id"), nullable=False
+    )
+    original_filename = db.Column(db.String(255), nullable=False)
+    content_type = db.Column(db.String(100))
+    size_bytes = db.Column(db.Integer)
+    ciphertext_path = db.Column(db.String(500))
+    algorithm = db.Column(db.String(30), nullable=False)
+    crypto_metadata_json = db.Column(db.Text, nullable=False, default="{}")
+    # K dibungkus KEK turunan master key; plaintext K tidak pernah masuk DB.
+    wrapped_key_at_rest = db.Column(db.LargeBinary)
+    # RSA-OAEP(public key pemohon, K) dalam Base64; aman dikirim lewat WA/email.
+    key_package_b64 = db.Column(db.Text)
+    recipient_fingerprint = db.Column(db.String(64), nullable=False)
+    max_downloads = db.Column(db.Integer, nullable=False, default=1)
+    download_count = db.Column(db.Integer, nullable=False, default=0)
+    failed_attempts = db.Column(db.Integer, nullable=False, default=0)
+    created_at = db.Column(
+        db.DateTime(timezone=True), nullable=False, default=utcnow
+    )
+
+    request = db.relationship("ShareRequest", back_populates="grant")
+    document = db.relationship("Document")
+
+    def __repr__(self):
+        return f"<ShareGrant {self.share_uid}>"

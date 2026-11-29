@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Minta Akses Data - Secure RT{% endblock %}
+{% block content %}
+{% set active = 'request' %}{% include "sharing/_nav.html" %}
+<h1 class="h4 mb-3">Minta Akses Data Warga Lain</h1>
+<form method="POST" class="card card-body">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label" for="username">Username pemilik data</label>
+        <input class="form-control" id="username" name="username" maxlength="80" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="purpose">Keperluan</label>
+        <textarea class="form-control" id="purpose" name="purpose" rows="3" maxlength="{{ max_purpose }}" required
+                  placeholder="Contoh: scan KK untuk surat pengantar"></textarea>
+        <div class="form-text">Pemilik yang menentukan dokumen mana yang dibagikan.</div>
+    </div>
+    <button class="btn btn-primary" type="submit">Kirim permintaan</button>
+</form>
+{% endblock %}

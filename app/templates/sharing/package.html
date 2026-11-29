@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Paket Kunci - Secure RT{% endblock %}
+{% block content %}
+{% set active = 'inbox' %}{% include "sharing/_nav.html" %}
+<h1 class="h4 mb-3">Paket Kunci untuk {{ req.requester.username }}</h1>
+<div class="alert alert-info small">
+    Kirim teks di bawah ini ke pemohon lewat <strong>WhatsApp atau email</strong>, bukan lewat aplikasi ini.
+    Isinya adalah kunci simetris yang dienkripsi dengan kunci publik pemohon (RSA-OAEP),
+    sehingga hanya kunci privat pemohon yang dapat membukanya.
+</div>
+<div class="card mb-3"><div class="card-body">
+    <label class="form-label" for="pkg">Paket kunci</label>
+    <textarea class="form-control font-monospace" id="pkg" rows="6" readonly>{{ grant.key_package_b64 }}</textarea>
+    <p class="small text-muted mt-2 mb-0">Dibungkus untuk fingerprint: <code class="text-break">{{ fingerprint }}</code></p>
+</div></div>
+<form method="POST" action="{{ url_for('sharing.reissue_package', request_id=req.id) }}" class="card card-body">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="small mb-2">Pemohon merotasi kunci atau paket hilang? Buat ulang paket untuk kunci terbarunya.</p>
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" id="fp2" name="fingerprint_confirmed" value="yes" required>
+        <label class="form-check-label" for="fp2">Fingerprint kunci terbaru sudah saya konfirmasi lewat jalur lain.</label>
+    </div>
+    <button class="btn btn-outline-primary btn-sm align-self-start" type="submit">Buat ulang paket</button>
+</form>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Kunci Saya - Secure RT{% endblock %}
+{% block content %}
+{% set active = 'keys' %}{% include "sharing/_nav.html" %}
+<h1 class="h4 mb-3">Kunci Saya</h1>
+
+{% if key %}
+<div class="card mb-4"><div class="card-body">
+    <h2 class="h6">Kunci publik aktif</h2>
+    <p class="mb-1 small text-muted">Dibuat: {{ key.created_at.strftime('%d-%m-%Y %H:%M') }}</p>
+    <p class="mb-1">Fingerprint (SHA-256):</p>
+    <code class="d-block text-break">{{ fingerprint }}</code>
+    <p class="small text-muted mt-2 mb-0">
+        Sebutkan fingerprint ini ke pemilik data lewat jalur lain (telepon/tatap muka)
+        agar ia yakin kunci publik Anda tidak ditukar.
+    </p>
+</div></div>
+{% endif %}
+
+<div class="card"><div class="card-body">
+    <h2 class="h6">{% if key %}Buat kunci baru (rotasi){% else %}Buat pasangan kunci{% endif %}</h2>
+    <div class="alert alert-warning small">
+        Kunci privat hanya diunduh <strong>sekali</strong> dan tidak disimpan di server.
+        Kunci dilindungi passphrase. Jika file atau passphrase hilang, Anda tidak bisa
+        membuka data yang dibagikan dan harus membuat kunci baru.
+    </div>
+    <form method="POST" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+            <label class="form-label" for="passphrase">Passphrase (min. {{ min_length }} karakter)</label>
+            <input class="form-control" type="password" id="passphrase" name="passphrase" minlength="{{ min_length }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="passphrase_confirm">Ulangi passphrase</label>
+            <input class="form-control" type="password" id="passphrase_confirm" name="passphrase_confirm" minlength="{{ min_length }}" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Buat dan unduh kunci privat</button>
+    </form>
+</div></div>
+{% endblock %}

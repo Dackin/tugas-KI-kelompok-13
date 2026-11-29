@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Setujui Permintaan - Secure RT{% endblock %}
+{% block content %}
+{% set active = 'inbox' %}{% include "sharing/_nav.html" %}
+<h1 class="h4 mb-3">Tinjau Permintaan</h1>
+<div class="card mb-3"><div class="card-body">
+    <p class="mb-1"><strong>Pemohon:</strong> {{ req.requester.username }}</p>
+    <p class="mb-0"><strong>Keperluan:</strong> {{ req.purpose }}</p>
+</div></div>
+
+{% if not key %}
+<div class="alert alert-warning">Pemohon belum membuat kunci. Minta ia membuatnya di menu <em>Kunci Saya</em>, lalu kembali ke halaman ini.</div>
+{% else %}
+<form method="POST" class="card card-body" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label class="form-label" for="document_id">Dokumen yang dibagikan</label>
+        <select class="form-select" id="document_id" name="document_id" required>
+            {% for d in documents %}
+            <option value="{{ d.id }}">{{ d.original_filename }} (tiket #{{ d.ticket_id }})</option>
+            {% else %}
+            <option value="" disabled selected>Anda belum punya dokumen</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label" for="expiry_days">Berlaku selama</label>
+            <select class="form-select" id="expiry_days" name="expiry_days">
+                {% for d in expiry_choices %}<option value="{{ d }}">{{ d }} hari</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label" for="max_downloads">Batas unduhan</label>
+            <select class="form-select" id="max_downloads" name="max_downloads">
+                {% for d in download_choices %}<option value="{{ d }}">{{ d }} kali</option>{% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="alert alert-info small">
+        <div>Fingerprint kunci publik pemohon:</div>
+        <code class="text-break">{{ fingerprint }}</code>
+        <div class="mt-1">Cocokkan dengan fingerprint yang dibacakan pemohon lewat WhatsApp/telepon.</div>
+    </div>
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="fp" name="fingerprint_confirmed" value="yes" required>
+        <label class="form-check-label" for="fp">Fingerprint sudah saya konfirmasi lewat jalur lain.</label>
+    </div>
+    <button class="btn btn-primary" type="submit" {% if not documents %}disabled{% endif %}>Setujui dan buat paket kunci</button>
+</form>
+{% endif %}
+{% endblock %}
