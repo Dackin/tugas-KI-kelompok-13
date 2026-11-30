@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Permintaan Masuk - Secure RT{% endblock %}
+{% block content %}
+{% set active = 'inbox' %}{% include "sharing/_nav.html" %}
+<h1 class="h4 mb-3">Permintaan Akses ke Data Saya</h1>
+{% for r in requests %}
+<div class="card mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between">
+        <strong>Dari: {{ r.requester.username }}</strong>
+        <span class="badge bg-secondary">{{ r.status }}</span>
+    </div>
+    <p class="mb-2 mt-2">{{ r.purpose }}</p>
+    {% if r.status == 'pending' %}
+        <a class="btn btn-primary btn-sm" href="{{ url_for('sharing.approve', request_id=r.id) }}">Tinjau</a>
+        <form method="POST" action="{{ url_for('sharing.reject', request_id=r.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-danger btn-sm" type="submit">Tolak</button>
+        </form>
+    {% elif r.status == 'approved' %}
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('sharing.package', request_id=r.id) }}">Paket kunci</a>
+        <form method="POST" action="{{ url_for('sharing.revoke', request_id=r.id) }}" class="d-inline"
+              onsubmit="return confirm('Cabut akses dan hapus salinan?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-danger btn-sm" type="submit">Cabut akses</button>
+        </form>
+    {% endif %}
+</div></div>
+{% else %}
+<p class="text-muted">Belum ada permintaan masuk.</p>
+{% endfor %}
+{% endblock %}

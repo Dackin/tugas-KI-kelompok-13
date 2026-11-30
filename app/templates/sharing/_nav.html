@@ -1,0 +1,6 @@
+<ul class="nav nav-pills mb-4">
+    <li class="nav-item"><a class="nav-link {% if active == 'mine' %}active{% endif %}" href="{{ url_for('sharing.mine') }}">Akses Saya</a></li>
+    <li class="nav-item"><a class="nav-link {% if active == 'request' %}active{% endif %}" href="{{ url_for('sharing.request_access') }}">Minta Akses</a></li>
+    <li class="nav-item"><a class="nav-link {% if active == 'inbox' %}active{% endif %}" href="{{ url_for('sharing.inbox') }}">Permintaan Masuk</a></li>
+    <li class="nav-item"><a class="nav-link {% if active == 'keys' %}active{% endif %}" href="{{ url_for('sharing.my_key') }}">Kunci Saya</a></li>
+</ul>
