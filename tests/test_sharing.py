@@ -613,6 +613,28 @@ def test_pages_render_for_warga(app, world):
     assert _grant(app, rid).key_package_b64 in page
 
 
+def test_sharing_responses_disable_browser_caching(app, world):
+    rid = _approved(app, world)
+    k = _real_share_key(app, rid)
+    pending = _request(app)  # permintaan baru agar halaman setujui bisa dirender
+    a, b = _client(app, "warga_a"), _client(app, "warga_b")
+
+    responses = (
+        a.get("/berbagi/saya"),
+        a.get("/berbagi/minta"),
+        a.get("/berbagi/kunci"),
+        b.get("/berbagi/masuk"),
+        b.get(f"/berbagi/{rid}/paket"),
+        b.get(f"/berbagi/{pending}/setujui"),
+        a.post(f"/berbagi/{rid}/akses", data={"share_key": k}),
+    )
+    for response in responses:
+        assert response.status_code == 200
+        assert response.headers["Cache-Control"] == "no-store"
+        assert response.headers["Pragma"] == "no-cache"
+        assert response.headers["Expires"] == "0"
+
+
 def test_unwrap_script_matches_server_package(app, world, tmp_path):
     """Skrip pemohon menghasilkan K yang sama dengan yang dipakai server."""
     rid = _approved(app, world)

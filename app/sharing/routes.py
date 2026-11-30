@@ -46,6 +46,16 @@ from app.models import (
 sharing_bp = Blueprint("sharing", __name__, url_prefix="/berbagi")
 logger = logging.getLogger(__name__)
 
+
+@sharing_bp.after_request
+def _disable_browser_caching(response):
+    """Jangan simpan halaman/paket/unduhan berbagi di cache browser atau proxy."""
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
+
+
 MAX_PURPOSE_LENGTH = 500
 MIN_PASSPHRASE_LENGTH = 12
 MAX_FAILED_ATTEMPTS = 5
