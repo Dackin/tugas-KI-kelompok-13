@@ -196,7 +196,7 @@
                                                     {{ attachment.original_filename }}
                                                 </div>
                                                 <div class="small text-secondary">
-                                                    Dokumen pendukung
+                                                    {% if attachment.pdf_signature %}PDF bertanda tangan{% else %}Dokumen pendukung{% endif %}
                                                     {% if attachment.size_bytes is defined
                                                           and attachment.size_bytes %}
                                                         &middot;
@@ -212,7 +212,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="flex-shrink-0">
+                                        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
                                             <a href="{{ url_for(
                                                     'tickets.download_attachment',
                                                     ticket_id=ticket.id,
@@ -221,6 +221,13 @@
                                                class="btn btn-outline-primary btn-sm">
                                                 Unduh Dokumen
                                             </a>
+                                            {% if attachment.content_type == 'application/pdf' %}
+                                                {% if attachment.pdf_signature %}
+                                                    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('signatures.verify_attachment', ticket_id=ticket.id, document_id=attachment.id) }}">Verifikasi PDF</a>
+                                                {% elif attachment.uploaded_by_user_id == current_user.id and not attachment.signed_revision %}
+                                                    <a class="btn btn-primary btn-sm" href="{{ url_for('signatures.sign_attachment', ticket_id=ticket.id, document_id=attachment.id) }}">Tandatangani PDF</a>
+                                                {% endif %}
+                                            {% endif %}
                                         </div>
                                     </div>
                                 </li>

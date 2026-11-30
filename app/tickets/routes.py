@@ -165,7 +165,8 @@ def _simpan_lampiran(ticket, upload):
     display_name, _extension, content_type, data = _validate_and_read_upload(upload)
 
     batas = current_app.config.get("MAX_DOCUMENTS_PER_TICKET", 5)
-    if Document.query.filter_by(ticket_id=ticket.id).count() >= batas:
+    uploads = Document.query.filter_by(ticket_id=ticket.id).filter(~Document.pdf_signature.has())
+    if uploads.count() >= batas:
         abort(400, description="Jumlah lampiran tiket sudah mencapai batas.")
 
     try:
@@ -418,10 +419,12 @@ def download_attachment(ticket_id, document_id):
         abort(500, description="Lampiran tidak dapat diunduh saat ini.")
 
     # File dikirim dari memori setelah dekripsi, bukan dari static/.
-    return send_file(
+    response = send_file(
         io.BytesIO(plaintext),
         mimetype=document.content_type or "application/octet-stream",
         as_attachment=True,
         download_name=document.original_filename,
         max_age=0,
     )
+    response.headers["Cache-Control"] = "no-store"
+    return response

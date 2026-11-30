@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Kunci tanda tangan | Secure RT{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width: 44rem">
+    <h1 class="h3 mb-3">Kunci tanda tangan PDF</h1>
+    {% if keys %}
+        <ul class="list-group mb-4">
+        {% for key in keys %}
+            <li class="list-group-item">
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <strong>Versi {{ key.version }}{% if loop.first %} · Aktif{% endif %}</strong>
+                    <a href="{{ url_for('signatures.certificate', key_id=key.id) }}">Unduh sertifikat</a>
+                </div>
+                <small class="d-block text-break">Fingerprint SHA-256 <code>{{ key.fingerprint }}</code></small>
+            </li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+    <form method="post" class="card card-body shadow-sm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="version" value="{{ version }}">
+        <p>Simpan file PEM yang diunduh dan ingat passphrase-nya. Setelah unduhan selesai, muat ulang halaman untuk melihat versi kunci baru.</p>
+        <div class="mb-3">
+            <label for="passphrase" class="form-label">Passphrase</label>
+            <input type="password" class="form-control" id="passphrase" name="passphrase"
+                   autocomplete="new-password" minlength="{{ minimum }}" maxlength="256" required>
+            <div class="form-text">Gunakan minimal {{ minimum }} karakter.</div>
+        </div>
+        <div class="mb-3">
+            <label for="confirmation" class="form-label">Ulangi passphrase</label>
+            <input type="password" class="form-control" id="confirmation" name="confirmation"
+                   autocomplete="new-password" minlength="{{ minimum }}" maxlength="256" required>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">{% if keys %}Buat versi kunci baru{% else %}Buat dan unduh private key{% endif %}</button>
+        </div>
+        {% if keys %}<p class="form-text mb-0">Versi lama tetap bisa dipakai untuk memverifikasi PDF yang sudah ditandatangani.</p>{% endif %}
+    </form>
+</div>
+{% endblock %}
