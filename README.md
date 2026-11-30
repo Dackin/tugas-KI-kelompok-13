@@ -33,6 +33,16 @@ Gunakan data dummy. Jangan commit `.env`, kunci, database berisi data asli, scan
 ## Benchmark
 Gunakan file yang sama, lingkungan yang sama, dan pengulangan yang konsisten. Catat ukuran file, waktu, throughput, ukuran ciphertext termasuk overhead, serta hash SHA-256 sebelum/sesudah dekripsi. Jangan membuat hasil fiktif. Pisahkan waktu algoritma dari waktu upload/jaringan.
 
+## Tugas 3 — Tanda tangan PDF
+
+1. Login sebagai warga dan unggah PDF biasa ke tiket sendiri, misalnya surat pernyataan domisili dummy.
+2. Buka **Kunci Tanda Tangan**, buat kunci, lalu simpan PEM terenkripsi dan ingat passphrase-nya.
+3. Buka lagi tiket dan pilih **Tandatangani PDF**. Unduh atau tinjau dokumen, lalu pilih PEM, isi passphrase, dan konfirmasi penandatanganan.
+4. Pilih **Verifikasi PDF** pada lampiran bertanda tangan. Pengurus dapat melakukannya dari detail tiket. Pemohon yang menerima salinan dari **Berbagi Data** dapat mengunggah salinan itu ke menu **Verifikasi PDF**.
+5. Untuk pemeriksaan eksternal, unduh PDF bertanda tangan dan buka panel tanda tangan di pembaca PDF. Sertifikat akun bisa diunduh dari **Kunci Tanda Tangan** untuk dibandingkan fingerprint-nya.
+
+Instal dependensi dari `requirements.txt` sebelum menjalankan versi ini. Gunakan HTTPS saat aplikasi dijalankan di luar localhost karena formulir memproses PEM dan passphrase. Jalankan `python -m pytest -q tests/test_pdf_signature.py tests/test_signature_routes.py` untuk menguji fitur dengan data dummy. [Laporan PDF](docs/tugas-3/LAPORAN_TUGAS_3.pdf) · [Sumber Markdown](docs/tugas-3/LAPORAN_TUGAS_3.md)
+
 ## Contoh commit
 `feat: add resident and ticket models`
 `feat: implement role-based authentication`
