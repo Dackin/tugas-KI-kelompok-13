@@ -5,4 +5,6 @@ Flask-WTF>=1.2
 python-dotenv>=1.0
 cryptography>=42.0
 pycryptodome>=3.20
+pypdf>=7.2,<8
+asn1crypto>=1.5,<2
 pytest>=8.0
