@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Verifikasi tanda tangan PDF | Secure RT{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width: 44rem">
+    {% if document %}
+        {% set detail = 'admin.ticket_detail' if current_user.role == 'admin' else 'tickets.ticket_detail' %}
+        {% set download = 'admin.download_attachment' if current_user.role == 'admin' else 'tickets.download_attachment' %}
+        <a href="{{ url_for(detail, ticket_id=document.ticket_id) }}">Kembali ke tiket #{{ document.ticket_id }}</a>
+    {% endif %}
+    <h1 class="h3 my-3">Verifikasi tanda tangan PDF</h1>
+    {% if result %}
+        {% set tone = {'valid': 'success', 'unknown': 'warning', 'unsigned': 'secondary', 'invalid': 'danger'} %}
+        <div class="alert alert-{{ tone[result.status] }}" role="status" data-verification-status="{{ result.status }}">
+            <strong>{{ result.message }}</strong>
+            {% if result.signer %}
+                <div>Akun Secure RT <span class="fw-semibold">{{ result.signer.user.username }}</span> · Kunci versi {{ result.signer.version }}</div>
+            {% endif %}
+            {% if result.fingerprint %}
+                <div class="small text-break">Fingerprint SHA-256 <code>{{ result.fingerprint }}</code></div>
+            {% endif %}
+        </div>
+    {% endif %}
+    {% if document %}
+        <a class="btn btn-outline-primary text-break" href="{{ url_for(download, ticket_id=document.ticket_id, document_id=document.id) }}">
+            Unduh {{ document.original_filename }}
+        </a>
+    {% else %}
+        <form method="post" enctype="multipart/form-data" class="card card-body shadow-sm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label for="pdf" class="form-label">PDF yang akan diverifikasi</label>
+                <input type="file" class="form-control" id="pdf" name="pdf" accept=".pdf,application/pdf" required>
+                <div class="form-text">Pilih PDF bertanda tangan dari Secure RT. Ukuran maksimum 6 MiB.</div>
+            </div>
+            <div><button type="submit" class="btn btn-primary">Verifikasi PDF</button></div>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

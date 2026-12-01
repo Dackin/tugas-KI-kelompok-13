@@ -79,6 +79,9 @@
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ url_for('sharing.mine') }}">Berbagi Data</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('signatures.keys') }}">Kunci Tanda Tangan</a>
+                            </li>
 
                         {% elif current_user.role == 'admin' %}
 
@@ -92,6 +95,9 @@
                             </li>
 
                         {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('signatures.verify_upload') }}">Verifikasi PDF</a>
+                        </li>
 
                     {% endif %}
 

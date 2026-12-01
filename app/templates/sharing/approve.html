@@ -17,7 +17,7 @@
         <label class="form-label" for="document_id">Dokumen yang dibagikan</label>
         <select class="form-select" id="document_id" name="document_id" required>
             {% for d in documents %}
-            <option value="{{ d.id }}">{{ d.original_filename }} (tiket #{{ d.ticket_id }})</option>
+            <option value="{{ d.id }}">{{ d.original_filename }} (tiket #{{ d.ticket_id }}{% if d.pdf_signature %} · bertanda tangan{% endif %})</option>
             {% else %}
             <option value="" disabled selected>Anda belum punya dokumen</option>
             {% endfor %}

@@ -359,10 +359,12 @@ def download_attachment(ticket_id, document_id):
     if content_type not in allowed_mime_types:
         content_type = "application/octet-stream"
 
-    return send_file(
+    response = send_file(
         io.BytesIO(plaintext),
         mimetype=content_type,
         as_attachment=True,
         download_name=document.original_filename,
         max_age=0,
     )
+    response.headers["Cache-Control"] = "no-store"
+    return response
